@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Clock Shop</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #333;
+        }
+
+        header {
+            background: #173b57;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        nav {
+            background: #102c42;
+            padding: 12px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .intro {
+            text-align: center;
+            padding: 15px;
+        }
+
+        #search {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 3px 10px #00000012;
+        }
+
+        .clock {
+            font-size: 65px;
+            background: #edf3f7;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .product h3 {
+            margin-bottom: 8px;
+        }
+
+        .price {
+            color: #147d52;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .product input {
+            width: 75px;
+            padding: 8px;
+            margin: 10px;
+        }
+
+        button {
+            background: #176b50;
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104b38;
+        }
+
+        .cart {
+            background: white;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #ddd;
+            padding: 10px 0;
+        }
+
+        .remove {
+            background: #b83232;
+            margin-left: 10px;
+        }
+
+        footer {
+            background: #173b57;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🕒 Home Clock Shop</h1>
+    <p>Find the Perfect Clock for Your Home!</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#products">Our Clocks</a>
+    <a href="#cart">Shopping Cart</a>
+</nav>
+
+<div class="container" id="home">
+
+    <div class="intro">
+        <h2>Welcome to Home Clock Shop</h2>
+        <p>
+            Choose from different styles of clocks for your living room,
+            bedroom, kitchen, or office.
+        </p>
+    </div>
+
+    <h2 id="products">Our Available Clocks</h2>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search for a clock..."
+        oninput="searchClocks()"
+    >
+
+    <div class="products" id="productList"></div>
+
+    <div class="cart" id="cart">
+        <h2>🛒 Shopping Cart</h2>
+        <div id="cartItems">No items added yet.</div>
+        <h3>Total: ₱<span id="total">0.00</span></h3>
+        <button onclick="checkout()">Place Order</button>
+        <p id="message"></p>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 Home Clock Shop | Quality Clocks for Every Home</p>
+</footer>
+
+<script>
+    const clocks = [
+        { id: 1, name: "Wall Clock", price: 350, icon: "🕒" },
+        { id: 2, name: "Digital Clock", price: 500, icon: "⏰" },
+        { id: 3, name: "Alarm Clock", price: 250, icon: "⏱️" },
+        { id: 4, name: "Table Clock", price: 300, icon: "🕰️" },
+        { id: 5, name: "Pendulum Clock", price: 1500, icon: "🕰️" },
+        { id: 6, name: "Wooden Wall Clock", price: 800, icon: "🪵" },
+        { id: 7, name: "Modern Wall Clock", price: 650, icon: "◷" },
+        { id: 8, name: "Decorative Clock", price: 950, icon: "✨" }
+    ];
+
+    let cart = [];
+
+    function displayClocks(list = clocks) {
+        const productList = document.getElementById("productList");
+        productList.innerHTML = "";
+
+        list.forEach(clock => {
+            productList.innerHTML += `
+                <div class="product">
+                    <div class="clock">${clock.icon}</div>
+                    <h3>${clock.name}</h3>
+                    <p class="price">₱${clock.price.toFixed(2)}</p>
+                    <label>
+                        Quantity:
+                        <input type="number" id="qty-${clock.id}"
+                               min="1" max="99" value="1">
+                    </label>
+                    <br>
+                    <button onclick="addToCart(${clock.id})">
+                        Add to Cart
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    function searchClocks() {
+        const keyword = document.getElementById("search")
+            .value.toLowerCase();
+
+        const filtered = clocks.filter(clock =>
+            clock.name.toLowerCase().includes(keyword)
+        );
+
+        displayClocks(filtered);
+    }
+
+    function addToCart(id) {
+        const clock = clocks.find(item => item.id === id);
+        const quantity = Number(
+            document.getElementById("qty-" + id).value
+        );
+
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+            alert("Please enter a quantity from 1 to 99.");
+            return;
+        }
+
+        const existing = cart.find(item => item.id === id);
+
+        if (existing) {
+            if (existing.quantity + quantity > 99) {
+                alert("Maximum quantity is 99 per clock.");
+                return;
+            }
+            existing.quantity += quantity;
+        } else {
+            cart.push({ ...clock, quantity: quantity });
+        }
+
+        renderCart();
+        document.getElementById("message").textContent =
+            clock.name + " added to cart!";
+    }
+
+    function renderCart() {
+        const cartItems = document.getElementById("cartItems");
+        let total = 0;
+
+        if (cart.length === 0) {
+            cartItems.innerHTML = "No items added yet.";
+        } else {
+            cartItems.innerHTML = cart.map(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+
+                return `
+                    <div class="cart-item">
+                        <strong>${item.name}</strong><br>
+                        Quantity: ${item.quantity}<br>
+                        Subtotal: ₱${subtotal.toFixed(2)}
+                        <button class="remove"
+                            onclick="removeItem(${item.id})">
+                            Remove
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("total").textContent =
+            total.toFixed(2);
+    }
+
+    function removeItem(id) {
+        cart = cart.filter(item => item.id !== id);
+        renderCart();
+
+        document.getElementById("message").textContent =
+            "Item removed from cart.";
+    }
+
+    function checkout() {
+        if (cart.length === 0) {
+            alert("Please add a clock to your cart first.");
+            return;
+        }
+
+        let summary = "YOUR ORDER\n\n";
+        let total = 0;
+
+        cart.forEach(item => {
+            const subtotal = item.price * item.quantity;
+            total += subtotal;
+
+            summary += `${item.name} x ${item.quantity} = ₱${subtotal.toFixed(2)}\n`;
+        });
+
+        summary += `\nTOTAL: ₱${total.toFixed(2)}`;
+
+        alert(summary + "\n\nThank you for shopping!");
+
+        document.getElementById("message").textContent =
+            "Order summary displayed. No actual payment was processed.";
+    }
+
+    displayClocks();
+</script>
+
+</body>
+</html>
